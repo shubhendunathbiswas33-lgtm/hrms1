@@ -1,0 +1,66 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
+const TOKEN_KEY = "hrms_token";
+export const getToken = () => (typeof window === "undefined" ? null : localStorage.getItem(TOKEN_KEY));
+export const setToken = (t: string | null) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
+
+export async function api<T = unknown>(path: string, method = "GET", body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let res: Response;
+  try {
+    res = await fetch(API_URL + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+  } catch {
+    throw new Error("Backend is not running. Start it with: cd D:\\hrms_backend && npm run dev");
+  }
+  const json = await res.json().catch(() => ({}));
+  if (res.status === 401 && !path.startsWith("/auth/login")) {
+    setToken(null);
+    if (location.pathname !== "/login") location.href = "/login";
+  }
+  if (!res.ok) throw new Error(json.error ?? res.statusText);
+  return json as T;
+}
+
+/** Loads `path` and gives back data, error and reload(). Pass null to skip loading. */
+export function useApi<T>(path: string | null) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState("");
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!path) return;
+    let live = true;
+    api<T>(path)
+      .then(d => { if (live) { setData(d); setError(""); } })
+      .catch(e => { if (live) setError(e.message); });
+    return () => { live = false; };
+  }, [path, tick]);
+  const reload = useCallback(() => setTick(t => t + 1), []);
+  return { data, error, reload };
+}
+
+/** Runs a change on the server, then calls `after`; shows an alert on failure. */
+export async function act(p: Promise<unknown>, after?: () => void) {
+  try { await p; after?.(); } catch (e) { alert((e as Error).message); }
+}
+
+/** Shrinks an image file to a square-ish JPEG data URL (keeps uploads small). */
+export function resizeImage(file: File, max = 320): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
