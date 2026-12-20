@@ -14,12 +14,16 @@ export async function api<T = unknown>(path: string, method = "GET", body?: unkn
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
-  let res: Response;
-  try {
-    res = await fetch(API_URL + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
-  } catch {
-    throw new Error("Backend is not running. Start it with: cd D:\\hrms_backend && npm run dev");
+  let res: Response | undefined;
+  // Render's free server sleeps when idle; retry a few times while it wakes up
+  for (let attempt = 0; attempt < 4 && !res; attempt++) {
+    try {
+      res = await fetch(API_URL + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+    } catch {
+      if (attempt < 3) await new Promise(r => setTimeout(r, 4000));
+    }
   }
+  if (!res) throw new Error("Can't reach the server right now. It may be waking up, please try again in a moment.");
   const json = await res.json().catch(() => ({}));
   if (res.status === 401 && !path.startsWith("/auth/login")) {
     setToken(null);
