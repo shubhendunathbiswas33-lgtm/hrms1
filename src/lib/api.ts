@@ -23,7 +23,9 @@ export async function api<T = unknown>(path: string, method = "GET", body?: unkn
       if (attempt < 3) await new Promise(r => setTimeout(r, 4000));
     }
   }
-  if (!res) throw new Error("Can't reach the server right now. It may be waking up, please try again in a moment.");
+  if (!res) throw new Error(API_URL.includes("localhost")
+    ? "Backend is not running. Start it with: cd D:\\hrms_backend && npm run dev"
+    : "Can't reach the server right now. It may be waking up, please try again in a moment.");
   const json = await res.json().catch(() => ({}));
   if (res.status === 401 && !path.startsWith("/auth/login")) {
     setToken(null);
