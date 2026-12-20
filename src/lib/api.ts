@@ -1,10 +1,10 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 
-// Deployed backend (Render)
-export const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://hrms-backend-1-cvmd.onrender.com/api";
-// Local backend:
-// export const API_URL = "http://localhost:5000/api";
+// Requests go to /backend on this site; next.config.ts forwards them to NEXT_PUBLIC_API_URL
+// (Render by default, or http://localhost:5000/api for local work).
+export const API_URL = "/backend";
+const BACKEND_IS_LOCAL = (process.env.NEXT_PUBLIC_API_URL ?? "").includes("localhost");
 const TOKEN_KEY = "hrms_token";
 export const getToken = () => (typeof window === "undefined" ? null : localStorage.getItem(TOKEN_KEY));
 export const setToken = (t: string | null) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
@@ -23,7 +23,7 @@ export async function api<T = unknown>(path: string, method = "GET", body?: unkn
       if (attempt < 3) await new Promise(r => setTimeout(r, 4000));
     }
   }
-  if (!res) throw new Error(API_URL.includes("localhost")
+  if (!res) throw new Error(BACKEND_IS_LOCAL
     ? "Backend is not running. Start it with: cd D:\\hrms_backend && npm run dev"
     : "Can't reach the server right now. It may be waking up, please try again in a moment.");
   const json = await res.json().catch(() => ({}));
