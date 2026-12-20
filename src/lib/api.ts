@@ -1,7 +1,10 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000/api";
+// Deployed backend (Render)
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://hrms-backend-1-cvmd.onrender.com/api";
+// Local backend:
+// export const API_URL = "http://localhost:5000/api";
 const TOKEN_KEY = "hrms_token";
 export const getToken = () => (typeof window === "undefined" ? null : localStorage.getItem(TOKEN_KEY));
 export const setToken = (t: string | null) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
