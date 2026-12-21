@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [{ source: "/backend/:path*", destination: `${BACKEND}/:path*` }];
   },
+  // Let other devices on the local network (phone, another PC) open the dev server
+  allowedDevOrigins: ["10.150.50.23", "10.150.50.*"],
   devIndicators: false, // hides the "Rendering…" badge in dev mode
   cacheComponents: true,
   partialPrefetching: true,
