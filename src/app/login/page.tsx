@@ -58,6 +58,37 @@ function HeroArt() {
   );
 }
 
+// Animated illustration shown above the login form: an ID card with a waving person, a check badge and sparkles
+function LoginArt() {
+  return (
+    <svg viewBox="0 0 320 150" className="w-full h-36 mb-2" aria-hidden>
+      <defs>
+        <linearGradient id="lgCard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#818cf8" /><stop offset="1" stopColor="#4f46e5" /></linearGradient>
+        <linearGradient id="lgSkin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fcd9b8" /><stop offset="1" stopColor="#f2b98b" /></linearGradient>
+        <filter id="lgShadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="8" floodColor="#4f46e5" floodOpacity=".35" /></filter>
+      </defs>
+      <ellipse cx="160" cy="138" rx="90" ry="7" fill="#4f46e5" opacity=".12" className="lg-shadow-pulse" />
+      <g className="lg-bob">
+        <rect x="80" y="18" width="160" height="104" rx="18" fill="url(#lgCard)" filter="url(#lgShadow)" />
+        <rect x="80" y="18" width="160" height="26" rx="18" fill="#fff" opacity=".12" />
+        <circle cx="122" cy="70" r="22" fill="#fff" opacity=".18" />
+        <circle cx="122" cy="64" r="9" fill="url(#lgSkin)" />
+        <path d="M106 86c2-10 9-14 16-14s14 4 16 14z" fill="#fff" />
+        <g className="lg-wave"><path d="M138 80l9-14" stroke="url(#lgSkin)" strokeWidth="5" strokeLinecap="round" /><circle cx="148" cy="64" r="4" fill="url(#lgSkin)" /></g>
+        <rect x="160" y="56" width="60" height="8" rx="4" fill="#fff" opacity=".9" />
+        <rect x="160" y="72" width="44" height="6" rx="3" fill="#fff" opacity=".5" />
+        <rect x="160" y="86" width="52" height="6" rx="3" fill="#fff" opacity=".5" />
+        <rect x="100" y="100" width="120" height="6" rx="3" fill="#fff" opacity=".2" />
+        <g className="lg-pop"><circle cx="234" cy="26" r="15" fill="#10b981" stroke="#fff" strokeWidth="3" /><path d="M227 26l5 5 9-10" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="lg-check" /></g>
+      </g>
+      <g fill="#f59e0b"><path className="lg-twinkle" d="M50 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" /></g>
+      <g fill="#6366f1"><path className="lg-twinkle t2" d="M272 92l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" /></g>
+      <circle cx="62" cy="104" r="4" fill="#f43f5e" className="lg-twinkle t3" />
+      <circle cx="270" cy="40" r="3" fill="#0ea5e9" className="lg-twinkle" />
+    </svg>
+  );
+}
+
 export default function LoginPage() {
   const { login } = useAuth();
   const [email, setEmail] = useState("");
@@ -105,6 +136,7 @@ export default function LoginPage() {
               <ThemeSwitch />
             </div>
 
+            <LoginArt />
             <form onSubmit={submit} className="lg-glass p-8 space-y-5">
               <div>
                 <h1 className="text-3xl font-bold">Welcome back</h1>
@@ -183,5 +215,17 @@ const CSS = `
 @keyframes lgSpin{to{transform:rotate(360deg)}}
 .lg-rise{animation:lgRise .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes lgRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.lg-bg *,.lg-art *,.lg-rise,.lg-gradient-text{animation:none!important}}
+.lg-bob{animation:lgFloat 5s ease-in-out infinite}
+.lg-shadow-pulse{transform-origin:160px 138px;animation:lgShadow 5s ease-in-out infinite}
+@keyframes lgShadow{0%,100%{transform:scaleX(1);opacity:.12}50%{transform:scaleX(.85);opacity:.07}}
+.lg-wave{transform-origin:138px 80px;animation:lgWave 1.6s ease-in-out infinite}
+@keyframes lgWave{0%,100%{transform:rotate(0)}25%{transform:rotate(-18deg)}75%{transform:rotate(12deg)}}
+.lg-pop{transform-origin:234px 26px;animation:lgPop .6s cubic-bezier(.3,1.6,.5,1) .5s both}
+@keyframes lgPop{from{transform:scale(0)}to{transform:scale(1)}}
+.lg-check{stroke-dasharray:24;stroke-dashoffset:24;animation:lgDraw .5s ease-out 1s forwards}
+@keyframes lgDraw{to{stroke-dashoffset:0}}
+.lg-twinkle{transform-box:fill-box;transform-origin:center;animation:lgTwinkle 2.4s ease-in-out infinite}
+.lg-twinkle.t2{animation-delay:-.8s}.lg-twinkle.t3{animation-delay:-1.6s}
+@keyframes lgTwinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){.lg-bg *,.lg-art *,svg *,.lg-rise,.lg-gradient-text{animation:none!important}}
 `;
