@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
-import { ArrowRight, Briefcase, CalendarCheck, Crown, Eye, EyeOff, Lock, Mail, ShieldCheck, TrendingUp, User, Users, Wallet } from "lucide-react";
+import { ArrowRight, Briefcase, CalendarCheck, Crown, Mail, ShieldCheck, TrendingUp, User, Users, Wallet } from "lucide-react";
 import { useAuth } from "@/components/Providers";
+import ForgotPassword, { PasswordInput } from "@/components/ForgotPassword";
 import { ThemeSwitch } from "@/components/Topbar";
 
 const DEMO = [
@@ -100,7 +101,7 @@ export default function LoginPage() {
   const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [show, setShow] = useState(false);
+  const [mode, setMode] = useState<"login" | "forgot">("login");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -143,9 +144,13 @@ export default function LoginPage() {
               <ThemeSwitch />
             </div>
 
-            <form onSubmit={submit} className="lg-imgcard">
+            <div className="lg-imgcard">
               <FormBackground />
-              <div className="relative p-8 space-y-5 text-white">
+              <div className="relative p-8 text-white">
+              {mode === "forgot" ? (
+                <ForgotPassword initialEmail={email} onBack={e => { if (e) setEmail(e); setPassword(""); setError(""); setMode("login"); }} />
+              ) : (
+              <form onSubmit={submit} className="space-y-5">
               <div className="text-center">
                 <span className="lg-logo">H</span>
                 <h1 className="text-3xl font-bold mt-3">Welcome back</h1>
@@ -157,18 +162,19 @@ export default function LoginPage() {
                   <input required type="email" autoComplete="email" className="lg-in pl-9" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@company.com" /></div>
               </label>
               <label className="block">
-                <span className="text-sm font-medium">Password</span>
-                <div className="relative mt-1.5"><Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-white/60" />
-                  <input required type={show ? "text" : "password"} autoComplete="current-password" className="lg-in pl-9 pr-10" value={password} onChange={e => setPassword(e.target.value)} placeholder="Enter your password" />
-                  <button type="button" onClick={() => setShow(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white" aria-label={show ? "Hide password" : "Show password"}>{show ? <EyeOff size={16} /> : <Eye size={16} />}</button>
-                </div>
+                <span className="flex items-center justify-between text-sm font-medium">Password
+                  <button type="button" onClick={() => { setError(""); setMode("forgot"); }} className="text-xs font-semibold text-white/80 hover:text-white underline-offset-2 hover:underline">Forgot password?</button>
+                </span>
+                <PasswordInput value={password} onChange={setPassword} />
               </label>
               {error && <p className="text-sm text-rose-100 bg-rose-500/30 rounded-lg px-3 py-2">{error}</p>}
               <button disabled={busy} className="lg-btn w-full py-3 rounded-xl font-semibold flex items-center justify-center gap-2">
                 {busy ? <><span className="lg-spin" /> Signing in…</> : <>Sign in <ArrowRight size={16} /></>}
               </button>
+              </form>
+              )}
               </div>
-            </form>
+            </div>
 
             <div className="flex items-center gap-3 mt-7 mb-3 text-xs text-muted"><span className="flex-1 h-px bg-current opacity-20" />Demo accounts (after <code>npm run seed</code>)<span className="flex-1 h-px bg-current opacity-20" /></div>
             <div className="grid grid-cols-2 gap-3">
