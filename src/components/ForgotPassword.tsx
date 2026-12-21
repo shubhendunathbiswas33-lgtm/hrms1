@@ -43,7 +43,13 @@ export default function ForgotPassword({ initialEmail, onBack }: { initialEmail:
     try { await fn(); } catch (err) {
       const msg = (err as Error).message;
       const m = msg.match(/wait (\d+) seconds/);
-      if (m) setWait(Number(m[1]));
+      if (m) {
+        // A code was already sent less than a minute ago: go straight to entering it
+        setWait(Number(m[1]));
+        setStep("otp");
+        setInfo("A code was already sent to this email. Enter it below, or ask for a new one when the timer ends.");
+        return;
+      }
       setError(msg);
     } finally { setBusy(false); }
   };
