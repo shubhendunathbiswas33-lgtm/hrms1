@@ -5,25 +5,9 @@ import { api, act, useApi } from "@/lib/api";
 import { isStaff } from "@/lib/roles";
 import type { Payroll } from "@/lib/types";
 import { useAuth } from "@/components/Providers";
-import { PageHeader, StatCard, Badge, Avatar, Card, Loader, Modal, money, statusTone, fmtDate, thisMonth } from "@/components/ui";
+import { PageHeader, StatCard, Badge, Avatar, Card, Loader, money, statusTone, thisMonth } from "@/components/ui";
 import { Bar3D, monthLabel } from "@/components/Charts";
-
-const label = (k: string) => k.replace(/([A-Z])/g, " $1").trim();
-
-function Payslip({ p, onClose }: { p: Payroll; onClose: () => void }) {
-  return (
-    <Modal title={`Payslip · ${p.month}`} onClose={onClose}>
-      <div className="flex items-center gap-3 mb-4"><Avatar name={p.employee?.name} photo={p.employee?.photo} size={44} />
-        <div><p className="font-medium">{p.employee?.name}</p><p className="text-xs text-muted">{p.employee?.empId} · <Badge tone={statusTone(p.status)}>{p.status}</Badge> {p.paidAt && `on ${fmtDate(p.paidAt)}`}</p></div></div>
-      <p className="text-xs text-muted mb-2">EARNINGS</p>
-      {Object.entries(p.earnings).map(([k, v]) => <div key={k} className="flex justify-between text-sm py-1"><span>{label(k)}</span><span>{money(v)}</span></div>)}
-      <p className="text-xs text-muted mt-4 mb-2">DEDUCTIONS</p>
-      {Object.entries(p.deductions).map(([k, v]) => <div key={k} className="flex justify-between text-sm py-1 text-rose-500"><span>{label(k)}</span><span>-{money(v)}</span></div>)}
-      <div className="flex justify-between font-semibold border-t border-line mt-4 pt-3"><span>Net Pay</span><span>{money(p.net)}</span></div>
-      <button className="btn w-full mt-4 no-print" onClick={() => window.print()}>Print</button>
-    </Modal>
-  );
-}
+import Payslip from "@/components/Payslip";
 
 export default function Salary() {
   const { user } = useAuth();
